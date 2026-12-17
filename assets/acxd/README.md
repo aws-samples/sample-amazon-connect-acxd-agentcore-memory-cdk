@@ -1,6 +1,6 @@
 # ACXD assets
 
-The Agentic CX Designer (ACXD) side of the sample, as code. Design: [`docs/design.md`](../../docs/design.md) sections 3 to 6.
+The agentic CX designer (ACXD) side of the sample, as code. Design: [`docs/design.md`](../../docs/design.md) sections 3 to 6.
 
 | Asset | Name | Purpose |
 |---|---|---|
@@ -71,4 +71,4 @@ Provisioning options:
 
 The ACXD API key is read from Secrets Manager with your AWS credentials, never from an environment variable or argument. Provisioning needs a programmatic user that can create resources; the writer Lambda uses a separate `read-only` user (design.md section 3.2, T6). The script prints every resource it creates; record them for teardown.
 
-After provisioning, apply the Connect snippet: replace `__ACXD_WORKSPACE_ID__`, `__ACXD_APPLICATION_ID__` and `__ACXD_DEPLOYMENT_ALIAS__` (or call `renderConnectSnippet` in `src/connect.mjs`) and merge the actions into your inbound flow. The lookup key is the caller's phone number (`_phone` = `$.CustomerEndpoint.Address`), which Connect provides on voice. For chat, key the lookup on an identity the flow has authenticated; an unauthenticated chat must take the no-memory path (design.md section 5, T9). Do not copy `$.AgenticCX.ContextVariables.acxdmemMemoryContext` into contact attributes.
+After provisioning, apply the Connect snippet: replace `__ACXD_WORKSPACE_ID__`, `__ACXD_APPLICATION_ID__` and `__ACXD_DEPLOYMENT_ALIAS__` (or call `renderConnectSnippet` in `src/connect.mjs`) and merge the actions into your inbound flow. The lookup key is the caller's phone number (`_phone` = `$.CustomerEndpoint.Address`), which Connect provides on voice. A caller number identifies the caller but doesn't authenticate them: verify voice callers in your flow before the profile lookup, as described in the [deployment guide](../../docs/deployment-guide.md). For chat, key the lookup on an identity the flow has authenticated; an unauthenticated chat must take the no-memory path (design.md section 5, T9). Do not copy `$.AgenticCX.ContextVariables.acxdmemMemoryContext` into contact attributes.

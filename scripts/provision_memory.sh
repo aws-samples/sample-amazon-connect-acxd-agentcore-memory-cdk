@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 # SPDX-License-Identifier: MIT-0
-# Provision the AgentCore Memory resource and its execution role for the Agentic CX Designer (ACXD) sample.
+# Provision the AgentCore Memory resource and its execution role for the agentic CX designer (ACXD) sample.
 #
 # The strategies carry the extraction-prompt override (see the memory resource section).
 #

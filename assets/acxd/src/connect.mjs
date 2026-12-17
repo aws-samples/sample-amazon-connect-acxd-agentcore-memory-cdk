@@ -61,7 +61,7 @@ export function checkConnectSnippet(flow) {
       if (keys.length > 10) errors.push(`${a.Identifier}: more than 10 context variables`);
       for (const [k, v] of Object.entries(vars)) {
         if (k === 'nlx_userId' && v !== '$.Customer.ProfileId') {
-          errors.push(`${a.Identifier}: nlx_userId must be $.Customer.ProfileId (authenticated profile), got ${v}`);
+          errors.push(`${a.Identifier}: nlx_userId must be $.Customer.ProfileId (resolved by the profile lookup), got ${v}`);
         }
         if (String(v).startsWith('$.Attributes.')) {
           errors.push(`${a.Identifier}: ${k} comes from a contact attribute, which a client can set (T9)`);

@@ -47,7 +47,7 @@ To change a Python dependency, edit the matching `requirements*.in` file and run
   aws apigateway update-account --patch-operations \
     op=replace,path=/cloudwatchRoleArn,value=arn:aws:iam::<account-id>:role/apigateway-cloudwatch-logs
   ```
-- **An Agentic CX Designer (ACXD) API key that can create resources.** Provisioning (steps 2 and 5) uses the API
+- **An agentic CX designer (ACXD) API key that can create resources.** Provisioning (steps 2 and 5) uses the API
   key of a programmatic user that may create programmatic users and workspace resources.
   Only an ACXD account administrator can create programmatic users: in ACXD,
   **Admin Hub > Programmatic Users > Create Programmatic User**, then select the
@@ -181,7 +181,11 @@ your inbound flow: a Customer Profiles lookup and the Agentic CX block with
 `assets/acxd/src/connect.mjs`).
 
 - **Voice:** the snippet keys the lookup on the caller number
-  (`_phone = $.CustomerEndpoint.Address`).
+  (`_phone = $.CustomerEndpoint.Address`). The caller number identifies the caller but
+  doesn't authenticate them, because caller ID can be spoofed. Add a verification step
+  (for example a one-time passcode sent to the number on file, or an account PIN) before
+  the profile lookup. Unverified callers should reach the block without `nlx_userId`,
+  which gives them no memory.
 - **Chat:** key the lookup on an identity your flow authenticated (server-side
   `StartChatContact` with IAM after you verified the customer, or a JWT-secured
   communications widget). An unauthenticated chat must reach the block **without**

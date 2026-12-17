@@ -1,7 +1,7 @@
 # Design: ACXD × Amazon Bedrock AgentCore Memory
 
-Cross-conversation memory for applications built with Amazon Connect Customer Agentic CX
-Designer (ACXD). A returning customer's earlier conversations are recalled at the start of
+Cross-conversation memory for applications built with Amazon Connect Customer agentic CX
+designer (ACXD). A returning customer's earlier conversations are recalled at the start of
 a new conversation, without changing the conversation logic beyond two data request nodes.
 
 Sources used:
@@ -320,7 +320,8 @@ Rules:
   `StartChatContact` attributes) or maps `$.Attributes.x` straight into `nlx_userId`, an
   attacker's conversation legitimately carries the victim's `userId`. The exit write then
   poisons the victim's memory and the cross-check passes. Deployment precondition, stated in the deployment guide: **the profile lookup must be keyed on an identifier the Connect flow
-  authenticated** (voice ANI, or a verified or authenticated chat identity).
+  verified** (on voice, the caller number plus a stronger check such as a one-time
+  passcode or PIN; on chat, a verified or authenticated identity).
   Unauthenticated chat gets no memory. Threat model item T9.
 
 ## 6. Endpoint authentication and threat model
@@ -389,7 +390,7 @@ Threat model (STRIDE, summary).
 | T11 | Role-line forgery in `{System.transcript}` | Not applicable: Option A not shipped (§3.2); B uses structured `isApplication` | Applies only if a builder switches to Option A |
 | T7 | Replay of write requests | Segment dedup `acxd#{conversationId}#{watermark}` + `clientToken` (§3.4) | None |
 | T8 | DoS of read path delays greeting | Hard time budget, empty fallback on every failure | None |
-| T9 | Identity spoof upstream of ACXD (client-supplied value drives the profile lookup) | Precondition: profile resolved from an identifier Connect authenticated; unauthenticated chat gets no memory | Depends on how the customer's flow authenticates |
+| T9 | Identity spoof upstream of ACXD (client-supplied value drives the profile lookup) | Precondition: profile resolved from an identifier the contact flow verified; voice callers verified beyond the caller number; unauthenticated chat gets no memory | Depends on how the customer's flow authenticates |
 
 ### 6.1 Recorded trade-off: ACXD-native hook vs Connect-side hook
 

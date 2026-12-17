@@ -1,7 +1,7 @@
 # Security posture
 
 How this sample measures up against AWS security guidance for its architecture: a public
-REST API in Amazon API Gateway with Lambda REQUEST authorizers, called by a SaaS caller (Agentic CX Designer (ACXD)
+REST API in Amazon API Gateway with Lambda REQUEST authorizers, called by a SaaS caller (agentic CX designer (ACXD)
 data requests), an Amazon SQS queue feeding a Lambda writer, an
 Amazon DynamoDB table, AWS Secrets Manager and Amazon Bedrock AgentCore Memory.
 
@@ -115,7 +115,7 @@ Amazon DynamoDB table, AWS Secrets Manager and Amazon Bedrock AgentCore Memory.
 | Shared-secret authentication, manual rotation | ACXD data requests send static headers only | Rotate at least every 90 days; restrict ACXD workspace admin access, which can read the ACXD Secrets |
 | ACXD API key is long-lived and reads the whole workspace | The ACXD API offers API keys only; the key's user is `read-only` | Rotate on the same cadence; use a dedicated workspace |
 | No customer managed KMS key | Design §6.2 | `encryptionKeyArn` on `CreateMemory` first, then the queue and table |
-| Identity spoofing upstream (T9) | The `userId` check cannot detect a flow that looks the profile up by a value the customer controls | Key the profile lookup on an identifier the Connect flow authenticated |
+| Identity spoofing upstream (T9) | The `userId` check cannot detect a flow that looks the profile up by a value the customer controls | Key the profile lookup on an identifier the contact flow verified; on voice, verify the caller beyond the caller number (one-time passcode or PIN) before reading or writing memory |
 | Prompt injection through stored memory (T4); no automated security prompt tests | Model-dependent; the agent's model runs in ACXD | Run injection and PII-leakage prompt tests against your own ACXD application |
 | No alarm on `AuthorizerDeny` or read volume | Thresholds depend on your traffic | Add them; the 4XX-rate alarm covers sustained denials |
 | One-month log retention, X-Ray off, no VPC, no termination protection, no pipeline | Sample scope and cost | Set them to your organisation's policy |

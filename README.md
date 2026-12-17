@@ -1,7 +1,7 @@
 # Recall past conversations in Amazon Connect Customer with AgentCore Memory
 
 This AWS CDK (Python) sample gives applications built with the Amazon Connect Customer
-Agentic CX Designer (ACXD) a memory across conversations. When a returning customer starts
+agentic CX designer (ACXD) a memory across conversations. When a returning customer starts
 a new conversation, what they told the agent in earlier conversations is recalled from
 Amazon Bedrock AgentCore Memory and handed to the agent prompt as a context variable.
 
@@ -21,9 +21,10 @@ conversation. Nothing else in your conversation logic changes.
 How a conversation flows through it:
 
 1. **Identity.** The Connect Customer inbound flow looks up the customer in Customer
-   Profiles with an identifier the flow trusts (caller number on voice, an authenticated
-   identity on chat) and passes the `profileId` to the Agentic CX block as `nlx_userId`.
-   In ACXD this becomes `{System.userId}`.
+   Profiles (caller number on voice, an authenticated identity on chat) and passes the
+   `profileId` to the Agentic CX block as `nlx_userId`. In ACXD this becomes
+   `{System.userId}`. A caller number identifies the customer but doesn't authenticate
+   them; see [Security](#security).
 2. **Read.** The first node of the entry flow calls `POST /memory/read {profileId}`. The
    read Lambda retrieves up to three records each from the customer's `semantic` and
    `recap` namespaces in parallel (1.5 s budget) and returns `{memoryContext, hasMemory}`.
@@ -52,8 +53,8 @@ The full design is in
   (`cdk bootstrap aws://<account-id>/<region>`).
 - An Amazon Connect Customer instance with:
   - a Customer Profiles domain;
-  - an inbound flow that can resolve the customer to a profile with an **authenticated**
-    identifier (see [Security](#security));
+  - an inbound flow that can resolve the customer to a profile and **verify** the customer
+    before memory is read (see [Security](#security));
   - an ACXD workspace you can add an application, flows, data requests, a context variable
     and secrets to.
 - Two ACXD programmatic users, each with an API key stored in AWS Secrets Manager:
@@ -178,10 +179,16 @@ internet. They are protected as follows:
 Connect flow that resolves the profile from a value the customer controls. If your chat
 flow looked up the profile by an email address the customer typed or passed as an
 unauthenticated contact attribute, anyone could read and write another customer's memory.
-Key the lookup on an identifier the flow authenticated: the caller number on voice, or an
-identity from your authenticated chat (server-side `StartChatContact`, or a JWT-secured
-communications widget). Unauthenticated chat must take the no-memory path. Never copy
-`$.AgenticCX.ContextVariables.acxdmemMemoryContext` into contact attributes.
+On chat, key the lookup on an identity from your authenticated chat (server-side
+`StartChatContact`, or a JWT-secured communications widget). Unauthenticated chat must take
+the no-memory path. On voice, a caller number identifies a customer but doesn't
+authenticate them, because caller ID can be spoofed. Before reading memory on a voice call,
+verify the caller, for example with a one-time passcode sent to the number on file or an
+account PIN. Until the caller is verified, skip the memory read or limit what the AI agent
+may say from memory, and skip the write. The sample reads and writes memory for whichever
+profile ID the flow passes, so this check belongs in your contact flow, before the profile
+lookup. Never copy `$.AgenticCX.ContextVariables.acxdmemMemoryContext` into contact
+attributes.
 
 Threat model:
 [`docs/design.md` §6](docs/design.md#6-endpoint-authentication-and-threat-model). Security

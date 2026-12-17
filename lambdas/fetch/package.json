@@ -2,7 +2,7 @@
   "name": "acxdmem-fetch",
   "version": "1.0.0",
   "private": true,
-  "description": "Transcript fetch step: reads one Agentic CX Designer conversation with the ACXD SDK GetConversation call",
+  "description": "Transcript fetch step: reads one agentic CX designer (ACXD) conversation with the ACXD SDK GetConversation call",
   "type": "module",
   "main": "index.mjs",
   "engines": {
